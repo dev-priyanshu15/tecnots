@@ -1,28 +1,14 @@
 import { Link } from "react-router-dom";
+import useCart from "../hooks/useCart";
 
-function Cart({ cart, setCart }) {
-  const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-
-  function updateQty(id, delta) {
-    setCart((prev) =>
-      prev
-        .map((item) =>
-          item.id === id ? { ...item, qty: item.qty + delta } : item
-        )
-        .filter((item) => item.qty > 0)
-    );
-  }
-
-  function removeItem(id) {
-    setCart((prev) => prev.filter((item) => item.id !== id));
-  }
+function Cart() {
+  const { cart, cartCount, cartTotal, updateQty, removeFromCart } = useCart();
 
   if (cart.length === 0) {
     return (
       <div className="page-container">
         <p className="page-label">Cart</p>
         <h1 className="page-title">Your selected products</h1>
-
         <div className="cart-empty-box">
           <h2>Your cart is empty</h2>
           <p>Go to the products page to add items.</p>
@@ -52,12 +38,12 @@ function Cart({ cart, setCart }) {
             </div>
             <div className="cart-item-actions">
               <div className="qty-control">
-                <button className="qty-btn" onClick={() => updateQty(item.id, -1)}>−</button>
+                <button className="qty-btn" onClick={() => updateQty(item.id, item.qty - 1)}>−</button>
                 <span className="qty-val">{item.qty}</span>
-                <button className="qty-btn" onClick={() => updateQty(item.id, 1)}>+</button>
+                <button className="qty-btn" onClick={() => updateQty(item.id, item.qty + 1)}>+</button>
               </div>
               <p className="cart-item-subtotal">${(item.price * item.qty).toFixed(2)}</p>
-              <button className="remove-btn" onClick={() => removeItem(item.id)}>Remove</button>
+              <button className="remove-btn" onClick={() => removeFromCart(item.id)}>Remove</button>
             </div>
           </div>
         ))}
@@ -65,12 +51,12 @@ function Cart({ cart, setCart }) {
 
       <div className="cart-summary">
         <div className="cart-summary-row">
-          <span>Subtotal ({cart.reduce((s, i) => s + i.qty, 0)} items)</span>
-          <span>${total.toFixed(2)}</span>
+          <span>Subtotal ({cartCount} items)</span>
+          <span>${cartTotal.toFixed(2)}</span>
         </div>
         <div className="cart-summary-row cart-summary-total">
           <span>Total</span>
-          <span>${total.toFixed(2)}</span>
+          <span>${cartTotal.toFixed(2)}</span>
         </div>
         <button className="btn-primary" style={{ width: "100%", padding: "12px", fontSize: "0.9rem" }}>
           Checkout

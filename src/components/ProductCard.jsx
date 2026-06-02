@@ -1,5 +1,16 @@
-function ProductCard({ product, onAddToCart }) {
+import { useState } from "react";
+import Toast from "./Toast";
+import useCart from "../hooks/useCart";
+
+function ProductCard({ product }) {
+  const { addToCart } = useCart();
+  const [toastVisible, setToastVisible] = useState(false);
   const inStock = product.stock > 0;
+
+  function handleAddToCart() {
+    addToCart(product);
+    setToastVisible(true);
+  }
 
   return (
     <div className="card">
@@ -21,12 +32,19 @@ function ProductCard({ product, onAddToCart }) {
 
         <button
           className="btn-cart"
-          onClick={() => onAddToCart && onAddToCart(product)}
+          onClick={handleAddToCart}
           disabled={!inStock}
         >
           Add to Cart
         </button>
       </div>
+
+      {toastVisible && (
+        <Toast
+          message={`${product.title.slice(0, 22)}… added to cart`}
+          onClose={() => setToastVisible(false)}
+        />
+      )}
     </div>
   );
 }

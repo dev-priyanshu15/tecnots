@@ -1,51 +1,48 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import ProductCard from "../components/ProductCard";
+import SkeletonGrid from "../components/SkeletonGrid";
 import useProducts from "../hooks/useProducts";
+import useDebounce from "../hooks/useDebounce";
 
-function Products({ cart, setCart }) {
-  const { products, loading } = useProducts();
+function Products() {
+  const { products, loading, error } = useProducts();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All Categories");
   const [sort, setSort] = useState("recommended");
 
-  const categories = [
-    "All Categories",
-    ...Array.from(new Set(products.map((p) => p.category))),
-  ];
+  const debouncedSearch = useDebounce(search, 300);
 
-  const filtered = products
-    .filter((p) => {
-      const matchSearch = p.title.toLowerCase().includes(search.toLowerCase());
-      const matchCat =
-        category === "All Categories" || p.category === category;
-      return matchSearch && matchCat;
-    })
-    .sort((a, b) => {
-      if (sort === "price-asc") return a.price - b.price;
-      if (sort === "price-desc") return b.price - a.price;
-      if (sort === "rating") return b.rating - a.rating;
-      return 0; // recommended
-    });
+  const categories = useMemo(
+    () => ["All Categories", ...Array.from(new Set(products.map((p) => p.category)))],
+    [products]
+  );
 
-  function handleAddToCart(product) {
-    setCart((prev) => {
-      const exists = prev.find((item) => item.id === product.id);
-      if (exists) {
-        return prev.map((item) =>
-          item.id === product.id
-            ? { ...item, qty: item.qty + 1 }
-            : item
-        );
-      }
-      return [...prev, { ...product, qty: 1 }];
-    });
-  }
+  const filtered = useMemo(() => {
+    return products
+      .filter((p) => {
+        const matchSearch = p.title.toLowerCase().includes(debouncedSearch.toLowerCase());
+        const matchCat = category === "All Categories" || p.category === category;
+        return matchSearch && matchCat;
+      })
+      .sort((a, b) => {
+        if (sort === "price-asc") return a.price - b.price;
+        if (sort === "price-desc") return b.price - a.price;
+        if (sort === "rating") return b.rating - a.rating;
+        return 0;
+      });
+  }, [products, debouncedSearch, category, sort]);
 
-  if (loading) {
+  if (loading) return <SkeletonGrid count={8} />;
+
+  if (error) {
     return (
-      <div className="loading-state">
-        <h2>Loading products…</h2>
-        <p>Fetching the catalog for you.</p>
+      <div className="error-state">
+        <div className="error-icon">⚠</div>
+        <h2>Failed to load products</h2>
+        <p>{error}</p>
+        <button className="btn-primary" onClick={() => window.location.reload()}>
+          Try Again
+        </button>
       </div>
     );
   }
@@ -108,11 +105,7 @@ function Products({ cart, setCart }) {
       ) : (
         <div className="products-grid">
           {filtered.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              onAddToCart={handleAddToCart}
-            />
+            <ProductCard key={product.id} product={product} />
           ))}
         </div>
       )}
