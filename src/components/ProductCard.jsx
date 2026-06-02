@@ -1,34 +1,32 @@
-function ProductCard({ product }) {
+function ProductCard({ product, onAddToCart }) {
+  const inStock = product.stock > 0;
+
   return (
     <div className="card">
-      <img
-        src={product.thumbnail}
-        alt={product.title}
-      />
+      <div className="card-image-wrap">
+        <span className={inStock ? "in-stock-badge" : "out-stock-badge"}>
+          {inStock ? "In Stock" : "Out of Stock"}
+        </span>
+        <img src={product.thumbnail} alt={product.title} />
+      </div>
 
-      <h3>{product.title}</h3>
+      <div className="card-body">
+        <div className="card-meta">
+          <span className="card-category">{product.category}</span>
+          <span className="card-rating">★ {product.rating?.toFixed(1)}</span>
+        </div>
 
-      <p className="price">
-        ₹ {product.price}
-      </p>
+        <h3 className="card-title">{product.title}</h3>
+        <p className="card-price">${product.price}</p>
 
-      <p className="rating">
-        ⭐ {product.rating}
-      </p>
-
-      <p
-        className={
-          product.stock > 0
-            ? "stock"
-            : "out-stock"
-        }
-      >
-        {product.stock > 0
-          ? "✅ In Stock"
-          : "❌ Out of Stock"}
-      </p>
-
-      <button>Add To Cart</button>
+        <button
+          className="btn-cart"
+          onClick={() => onAddToCart && onAddToCart(product)}
+          disabled={!inStock}
+        >
+          Add to Cart
+        </button>
+      </div>
     </div>
   );
 }
